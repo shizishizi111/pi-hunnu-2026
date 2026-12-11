@@ -1,9 +1,11 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
+import { executeFindCommand, getFindArgumentCompletions } from "./find.ts";
 import { parseSessionBranch, type SessionReviewData } from "./parser.ts";
 import { redactSessionReviewData, type SessionRedactResult } from "./redact.ts";
 
 export * from "./parser.ts";
 export * from "./redact.ts";
+export * from "./find.ts";
 
 function notifyUser(ctx: ExtensionCommandContext, message: string, level: "info" | "warning" | "error" = "info"): void {
 	if (ctx.hasUI && ctx.ui) {
@@ -77,35 +79,9 @@ export default function sessionReviewExtension(pi: ExtensionAPI): void {
 
 	pi.registerCommand("find", {
 		description: "Search session messages by keyword ([--user|--assistant|--tool] <keyword>)",
-		getArgumentCompletions: (prefix) => {
-			const flags = [
-				{ value: "--user ", label: "--user", description: "Filter user messages only" },
-				{ value: "--assistant ", label: "--assistant", description: "Filter assistant replies only" },
-				{ value: "--tool ", label: "--tool", description: "Filter tool calls and results only" },
-			];
-			const trimmed = prefix.trimStart().toLowerCase();
-			if (!trimmed || trimmed.startsWith("-")) {
-				const filtered = flags.filter((f) => f.value.trim().startsWith(trimmed));
-				return filtered.length > 0 ? filtered : null;
-			}
-			return null;
-		},
+		getArgumentCompletions: getFindArgumentCompletions,
 		handler: async (args, ctx) => {
-			const trimmed = args.trim();
-			if (!trimmed) {
-				notifyUser(ctx, "Usage: /find [--user|--assistant|--tool] <keyword>", "warning");
-				return;
-			}
-			const data = parseSessionBranch(ctx.sessionManager);
-			if (data.isEmpty) {
-				notifyUser(ctx, "/find: 当前会话暂无可检索消息。", "warning");
-				return;
-			}
-			notifyUser(
-				ctx,
-				`/find 已本地拦截「${trimmed}」（未消耗模型 Token），当前已解析 ${data.stats.totalItems} 条会话条目（关键词匹配与上下文片段由任务 #4 接入 find.ts）。`,
-				"info",
-			);
+			executeFindCommand(args, ctx, notifyUser);
 		},
 	});
 }
