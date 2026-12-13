@@ -10,10 +10,11 @@
 ├── parser.ts                # 活动分支解析（提取 user / assistant / toolCall / toolResult）
 ├── redact.ts                # 常见凭据（sk-/ghp_/Bearer/API_KEY 等）正则脱敏引擎
 ├── find.ts                  # /find 参数解析、角色筛选、大小写不敏感检索与上下文摘要
-├── export-md.ts             # /export-md Markdown 渲染与落盘（任务 #3 合入）
+├── export-md.ts             # /export-md Markdown 渲染与落盘
 ├── README.md                # 本使用说明
 └── __tests__/
     ├── core.test.ts         # 解析、脱敏与入口骨架单元测试
+    ├── export-md.test.ts    # /export-md 参数解析、渲染与落盘单元测试
     ├── find.test.ts         # /find 正常与边界场景单元测试
     └── integration.test.ts  # 基于课程版 Pi 构建产物的端到端与原版回归集成测试
 ```
@@ -56,11 +57,15 @@
 在仓库根目录执行：
 
 ```powershell
+# 0. 全新检出需先安装依赖并构建 packages/*/dist（否则 tsc 与 integration.test.ts 会提示缺少构建产物）
+npm install
+npm run build
+
 # 1. 运行全部单元测试与集成回归测试
 node --test .pi/extensions/session-review/__tests__/*.test.ts
 
 # 2. TypeScript 严格类型检查
-npx tsc --ignoreConfig --noEmit --target ES2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck --allowImportingTsExtensions .pi/extensions/session-review/index.ts .pi/extensions/session-review/__tests__/core.test.ts .pi/extensions/session-review/__tests__/find.test.ts .pi/extensions/session-review/__tests__/integration.test.ts
+npx tsc --ignoreConfig --noEmit --target ES2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck --allowImportingTsExtensions .pi/extensions/session-review/index.ts .pi/extensions/session-review/__tests__/core.test.ts .pi/extensions/session-review/__tests__/export-md.test.ts .pi/extensions/session-review/__tests__/find.test.ts .pi/extensions/session-review/__tests__/integration.test.ts
 
 # 3. 启动课程版 Pi 并信任项目级扩展（--approve）
 node .\packages\coding-agent\dist\cli.js --approve --model deepseek/deepseek-flash --tools read --no-skills --no-prompt-templates --no-mcp

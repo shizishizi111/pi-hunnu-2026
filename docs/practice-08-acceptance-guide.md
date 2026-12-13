@@ -32,7 +32,7 @@ npm run build
 
 ### 3. 自动化验收测试套件（零 Token、离线可跑）
 
-在仓库根目录直接执行全套单元与集成回归测试：
+在仓库根目录直接执行全套单元与集成回归测试（`tsc` 类型检查与 `integration.test.ts` 依赖上一步 `npm run build` 生成的 `packages/*/dist` 构建产物）：
 
 ```powershell
 node --test .pi/extensions/session-review/__tests__/*.test.ts
@@ -41,7 +41,7 @@ node --test .pi/extensions/session-review/__tests__/*.test.ts
 也可同时执行 TypeScript 严格模式检查：
 
 ```powershell
-npx tsc --ignoreConfig --noEmit --target ES2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck --allowImportingTsExtensions .pi/extensions/session-review/index.ts .pi/extensions/session-review/__tests__/core.test.ts .pi/extensions/session-review/__tests__/find.test.ts .pi/extensions/session-review/__tests__/integration.test.ts
+npx tsc --ignoreConfig --noEmit --target ES2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck --allowImportingTsExtensions .pi/extensions/session-review/index.ts .pi/extensions/session-review/__tests__/core.test.ts .pi/extensions/session-review/__tests__/export-md.test.ts .pi/extensions/session-review/__tests__/find.test.ts .pi/extensions/session-review/__tests__/integration.test.ts
 ```
 
 预期结果：所有测试用例全部通过（`fail 0`），TypeScript 检查退出码为 `0`。
